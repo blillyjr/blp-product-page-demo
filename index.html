@@ -77,6 +77,7 @@ h2{font-size:22px;line-height:1.2;margin:0}
 .tiers p{margin:8px 0 0;font-size:14px}.tiers p b{color:var(--blue-ink)}
 .lbl{font-size:14px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .lbl span{font-weight:400;color:var(--muted)}
+.hint{font-size:16px;font-style:italic;color:var(--blue-ink);margin:-4px 0 12px;line-height:1.4}
 .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .sw{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 14px 5px 5px;min-height:44px;font-size:14px}
 .sw i{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
@@ -111,6 +112,13 @@ h2{font-size:22px;line-height:1.2;margin:0}
 .info th,.info td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 .info td:last-child,.info th:last-child{text-align:right}
 .small{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.info table.chart{font-size:13px}
+.info table.chart th,.info table.chart td{text-align:center;white-space:nowrap;padding:7px 3px}
+.info table.chart th:first-child,.info table.chart td:first-child{text-align:left}
+.units{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.units button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;min-height:38px;font-size:14px}
+.units button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 /* companion */
 .comp{margin-top:40px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .comp-h{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px;background:var(--tint)}
@@ -238,13 +246,14 @@ const P={
     imgs:{navy:6,white:6,black:6,ice:3},
     desc:"A performance golf polo that looks sharp on the course and in the office. Moisture-wicking, anti-bacterial jacquard fabric keeps the whole crew cool and fresh, and the stretch blend moves with you.",
     specs:["91% recycled polyester, 9% spandex","Moisture-wicking jacquard fabric","Anti-bacterial finish","Self-fabric collar with built-in collar stay","Forward shoulder seams for easy movement"],
-    chart:[["S","36-38"],["M","39-41"],["L","42-44"],["XL","45-47"],["2XL","48-50"],["3XL","51-53"]],chartH:"Chest (in)"},
+    chartFirst:"Chest",chart:{chest:["36-38","39-41","42-44","45-47","48-50","51-53"],waist:["29-31","32-34","35-37","38-40","41-43","44-46"],hips:["35-37","38-40","41-43","44-46","47-49","50-52"],neck:["14-14.5","15-15.5","16-16.5","17-17.5","18-18.5","19-19.5"],shoulder:["17","18","19","20","21","22"],sleeve:["8.5","9","9.5","10","10.5","11"],length:["28","29","30","31","32","33"],inseam:null}},
   JI02L:{id:"JI02L",name:"Versa Women's Polo",style:"Levelwear JI02L",base:46,sizes:["XS","S","M","L","XL","2XL"],
     imgs:{navy:3,white:3,black:3,ice:3},
     desc:"The women's cut of the Versa, with the same moisture-wicking, anti-bacterial jacquard fabric. A high-low hem with side slits gives added coverage and a flattering fit for all-day wear.",
     specs:["91% recycled polyester, 9% spandex","Moisture-wicking jacquard fabric","Anti-bacterial finish","High-low hem with side slits","Forward shoulder seams for easy movement"],
-    chart:[["XS","31-32"],["S","33-34"],["M","35-36"],["L","37-39"],["XL","40-42"],["2XL","43-45"]],chartH:"Bust (in)"}};
-const S={breaks:true,comp:false,
+    chartFirst:"Bust",chart:{chest:["31-32","33-34","35-36","37-39","40-42","43-45"],waist:["24-25","26-27","28-29","30-32","33-35","36-38"],hips:["34-35","36-37","38-39","40-42","43-45","46-48"],neck:null,shoulder:["14","14.5","15","15.5","16","16.5"],sleeve:["5.5","6","6.5","7","7.5","8"],length:["25","25.5","26","26.5","27","27.5"],inseam:null}}};
+const MEAS=[["chest",""],["waist","Waist"],["hips","Hips"],["neck","Neck"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["length","Body length"],["inseam","Inseam"]];
+const S={unit:"in",breaks:true,comp:false,
   lines:{JI50L:[{c:"navy",q:{}}],JI02L:[]},
   gal:{JI50L:{c:"navy",i:0},JI02L:{c:"navy",i:0}},act:{JI50L:0,JI02L:-1},cart:[],lb:null};
 const $=id=>document.getElementById(id);
@@ -285,16 +294,22 @@ function swHTML(p){const L=S.lines[p.id];
 function builderHTML(p){const L=S.lines[p.id];
   return `<div class="price" id="pr-${p.id}">${priceHTML(p)}</div>
   <div id="t-${p.id}">${tiersHTML(p)}</div>
-  <div class="lbl">Colors <span>Click a color to add it. Click again to jump to it.</span></div><div class="swatches" id="sw-${p.id}">${swHTML(p)}</div>
+  <div class="lbl">Colors</div><p class="hint">Click a color swatch to add it to your order. Click it again to jump back to that color.</p><div class="swatches" id="sw-${p.id}">${swHTML(p)}</div>
   ${L.length?L.map((l,k)=>lineHTML(p,l,k)).join(""):`<div class="empty">Pick a color above to start entering sizes.</div>`}`}
 function priceHTML(p){const u=p.base-off();return `<strong>${money(u)}</strong><span>each${off()?`, was ${money(p.base)}`:""}</span><span>2XL +$5</span>${p.sizes.includes("3XL")?"<span>3XL +$7</span>":""}`}
 function infoHTML(p){return `<div class="info">
   <details><summary>Description</summary><div class="body"><p style="margin:0">${p.desc}</p></div></details>
   <details><summary>Specifications</summary><div class="body"><ul>${p.specs.map(s=>`<li>${s}</li>`).join("")}</ul></div></details>
-  <details><summary>Size chart</summary><div class="body"><table><thead><tr><th>Size</th><th>${p.chartH}</th></tr></thead><tbody>${p.chart.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table></div></details>
+  <details><summary>Size chart</summary><div class="body" id="sc-${p.id}">${chartHTML(p)}</div></details>
   <details><summary>Decoration</summary><div class="body"><ul><li>Left chest embroidery with your company logo</li><li>Same decoration on every color and size in this order</li><li>Digital proof sent for approval before production</li></ul></div></details>
   <details><summary>Production time</summary><div class="body">Ships 10 to 12 business days after proof approval. Decorated items are non-returnable.</div></details>
   </div><p class="small">Prices, volume breaks, size chart and production time are sample content for this demo.</p>`}
+function conv(v){return S.unit==="in"?v:v.split("-").map(n=>Math.round(parseFloat(n)*2.54)).join("-")}
+function chartHTML(p){
+  return `<div class="units"><span>Measurements in</span><button class="${S.unit==="in"?"on":""}" data-act="unit" data-v="in">Inches</button><button class="${S.unit==="cm"?"on":""}" data-act="unit" data-v="cm">Centimeters</button></div>
+  <div class="scroll"><table class="chart"><thead><tr><th></th>${p.sizes.map(z=>`<th>${z}</th>`).join("")}</tr></thead>
+  <tbody>${MEAS.map(m=>`<tr><td>${m[1]||p.chartFirst}</td>${p.sizes.map((z,i)=>`<td>${p.chart[m[0]]?conv(p.chart[m[0]][i]):"&ndash;"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <p class="small" style="margin:8px 0 0">Every measurement field is shown so developers can see the full set. A dash means it does not apply to this product; in the live store the admin would hide those rows.</p>`}
 function renderProd(pid){const p=P[pid];const isM=pid==="JI50L";
   $(`p-${pid}`).innerHTML=`<div class="prod">${galHTML(p)}<div>
     ${isM?`<h1>${p.name}</h1>`:`<h2>${p.name}</h2>`}<p class="sku">${p.style} &middot; Item ${p.id}</p>
@@ -337,7 +352,8 @@ function modal(t,b){$("mT").textContent=t;$("mBody").innerHTML=b;$("mOv").classL
 function syncDemo(){$("brkT").setAttribute("aria-pressed",S.breaks)}
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,pid=t.dataset.p;
-  if(a==="breaks"){S.breaks=!S.breaks;syncDemo();refresh()}
+  if(a==="unit"){S.unit=t.dataset.v;for(const k in P){const el=$(`sc-${k}`);if(el)el.innerHTML=chartHTML(P[k])}}
+  else if(a==="breaks"){S.breaks=!S.breaks;syncDemo();refresh()}
   else if(a==="sw")addLine(pid,t.dataset.c);
   else if(a==="rm"){const k=+t.dataset.k;S.lines[pid].splice(k,1);S.act[pid]=-1;renderBuilder(pid);refresh()}
   else if(a==="thumb"){S.gal[pid].i=+t.dataset.i;renderGal(pid)}

@@ -36,6 +36,7 @@ td.n{text-align:right;white-space:nowrap}
 .q{border:2px solid var(--blue);border-radius:14px;padding:6px 20px 14px;margin-top:36px}
 .q h2{margin-top:16px}
 .small{font-size:14px;color:var(--muted)}
+.note{background:var(--tint);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;margin-top:12px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
 </style>
 </head>
@@ -61,11 +62,13 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
   <h2><span>2</span>Choosing colors</h2>
   <ul>
     <li>Show every color as a swatch with its name.</li>
+    <li>A clear instruction sits right under the Colors label, slightly larger than normal text and in italics: "Click a color swatch to add it to your order. Click it again to jump back to that color."</li>
     <li>Clicking a swatch adds a size row for that color and puts the cursor in its first size box.</li>
     <li>Clicking a color that already has a row jumps to that row instead of adding a second one. A color can only have one row.</li>
     <li>Each swatch shows a badge with the number of pieces entered for that color.</li>
     <li>Each row has a Remove link.</li>
   </ul>
+  <div class="note"><b>Developer note:</b> we would also like an eyedropper tool in the store admin. When setting up a product color, the admin clicks a spot on the product photo and the swatch takes on that exact color, so every swatch matches the real garment. Please tell us whether this is possible and what it would take.</div>
 
   <h2><span>3</span>Size quantity grid</h2>
   <ul>
@@ -116,6 +119,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
     <li>Description, Specifications, Size chart, Decoration and Production time each sit in their own section that opens and closes. All are closed when the page loads.</li>
     <li>The description must not run down the full length of the page under the product.</li>
     <li>A store admin can edit each section per product.</li>
+    <li>The size chart must support every standard measurement, not just chest: chest or bust, waist, hips, neck, shoulder width, sleeve length, body length and inseam, plus any custom measurement the admin adds. The admin chooses which ones show for each product. The demo shows all of them so you can see the full set, with a dash where a measurement does not apply.</li>
+    <li>Buyers can switch the size chart between inches and centimeters.</li>
   </ul>
 
   <h2><span>8</span>Phones and tablets</h2>
