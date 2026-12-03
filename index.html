@@ -34,10 +34,17 @@ button{cursor:pointer}
 .sw-t i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
 .sw-t[aria-pressed=true] i{background:var(--blue)}.sw-t[aria-pressed=true] i::after{left:21px}
 /* header */
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.01em}.brand span{color:var(--muted);font-weight:500;font-size:15px;margin-left:10px}
-.cartbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+header{background:#0b1f3a;color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.brand{display:flex;align-items:center;gap:16px}.brand img{height:42px;width:auto;display:block}
+.brand span{color:#b9c8da;font-size:15px;border-left:1px solid #34506f;padding-left:16px}
+.cartbtn{border:1px solid #34506f;background:transparent;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.hero{position:relative;background:#08182f url(img/banner.webp) right center/auto 100% no-repeat;color:#fff;overflow:hidden}
+.hero .wrap{min-height:clamp(260px,30vw,420px);display:flex;flex-direction:column;justify-content:center;padding-block:36px}
+.hero .copy{max-width:470px}
+.hero h2{font-size:clamp(36px,4.6vw,60px);line-height:1.02;font-weight:800;color:#45c0f2;margin:0 0 18px;letter-spacing:-.02em}
+.hero p{margin:0 0 12px;font-size:clamp(17px,1.6vw,21px);line-height:1.4}
+.hero p.sm{font-size:16px;color:#d5deea;margin:0}
 .cartbtn b{background:var(--blue);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
 .crumbs{font-size:14px;color:var(--muted);padding:16px 0 4px}
 /* layout */
@@ -148,8 +155,14 @@ aside .btn{width:100%;margin-top:14px;min-height:50px;font-size:16px}
   .bar b{font-size:17px}.bar span{display:block;font-size:13px;color:var(--muted)}
   body{padding-bottom:76px}
 }
+@media(max-width:900px){
+  .hero{background-position:62% center;background-size:auto 100%}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,24,47,.94) 0%,rgba(8,24,47,.8) 55%,rgba(8,24,47,.35) 100%)}
+  .hero .wrap{position:relative}
+}
 @media(max-width:760px){
   .prod{grid-template-columns:minmax(0,1fr)}
+  .brand img{height:34px}
   .gal{position:static}
   .sizes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tiers .row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -167,9 +180,14 @@ aside .btn{width:100%;margin-top:14px;min-height:50px;font-size:16px}
 </div></div>
 
 <header><div class="wrap">
-  <div class="brand">Bob Lilly Promotions<span>Sample company store</span></div>
+  <div class="brand"><img src="img/blp-logo.png" alt="Bob Lilly Promotions"><span>Sample company store</span></div>
   <button class="cartbtn" data-act="cart">Cart<b id="cartN">0</b></button>
 </div></header>
+<section class="hero" aria-label="Store banner"><div class="wrap"><div class="copy">
+  <h2>Anything But Ordinary</h2>
+  <p>Team apparel selected for you by your Bob Lilly Promotions team.</p>
+  <p class="sm">Pick your colors, type in your sizes, and order for the whole crew without leaving the page.</p>
+</div></div></section>
 
 <div class="wrap">
   <div class="crumbs">Apparel / Polos / Versa Men's Polo</div>
@@ -250,7 +268,7 @@ function renderGal(pid){const el=document.querySelector(`#p-${pid} .gal`);if(el)
 function setGal(pid,c){if(S.gal[pid].c!==c){S.gal[pid]={c,i:0};renderGal(pid)}}
 
 /* ---------- builder ---------- */
-function tiersHTML(p){if(!S.breaks)return"";const n=allPcs(),o=off();const nx=TIERS.find(t=>t.min>n);
+function tiersHTML(p){if(!S.breaks)return"";const n=allPcs(),o=off();const nx=TIERS.find(t=>t.min>n&&t.off>0);
   return `<div class="tiers"><div class="lbl">Volume pricing <span>men's and women's pieces count together</span></div><div class="row">${TIERS.map(t=>`<div class="tier ${t.off===o&&n>0?"on":""}"><b>${money(p.base-t.off)}</b>${t.max?`${t.min}-${t.max}`:`${t.min}+`} pcs</div>`).join("")}</div>
   <p>${n?`Order total: <b>${n} pieces</b>. `:""}${nx?`Add <b>${nx.min-n} more</b> to drop to <b>${money(p.base-nx.off)}</b> each.`:`You have the best price.`}</p></div>`}
 function lineHTML(p,l,k){const c=col(l.c),pc=pcsOf(l);
