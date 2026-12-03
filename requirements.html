@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Page Requirements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear spec from a client to its developers.
+   IDEA: a numbered requirements sheet that sits beside the working demo.
+   PICTURE: the demo itself, one click away.
+   COLOUR and TYPE: BLP Blue accent, charcoal on white; Inter.
+   LAYOUT: one reading column, numbered sections, questions last. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#1f2328,#e8edf2);--muted:light-dark(#5b6470,#9aa6b2);
+  --line:light-dark(#dfe4ea,#2a323b);--tint:light-dark(#e6f2fb,#13283a);--blue:#0077c8;--blue-ink:light-dark(#005a99,#6cb8ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:820px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) 64px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.top b{font-size:17px}
+a{color:var(--blue-ink)}
+.btn{background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 18px;display:inline-block}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+.meta{color:var(--muted);margin:0 0 22px}
+.lead{background:var(--tint);border-radius:14px;padding:18px 20px;margin-bottom:30px}
+.lead p{margin:0}.lead p+p{margin-top:8px}
+h2{font-size:21px;line-height:1.25;margin:34px 0 10px;display:flex;gap:12px;align-items:baseline}
+h2 span{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-size:15px;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-2px)}
+ul,ol{margin:0;padding-left:22px}li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 4px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+td.n{text-align:right;white-space:nowrap}
+.q{border:2px solid var(--blue);border-radius:14px;padding:6px 20px 14px;margin-top:36px}
+.q h2{margin-top:16px}
+.small{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b>Bob Lilly Promotions</b><a class="btn" href="index.html">Open the live demo</a></div>
+  <h1>Product page requirements: bulk ordering by size, color and companion product</h1>
+  <p class="meta">For the SellersCommerce development team. Prepared by Bob Lilly Promotions, December 3, 2026.</p>
+
+  <div class="lead">
+    <p><b>Who this is for:</b> buyers who order for a whole department or crew. They need to enter many sizes, across many colors, across related products, on one page and without leaving it.</p>
+    <p><b>How to use this page:</b> every requirement below works in the live demo. Please click through the demo while you read, and build to match its behavior.</p>
+  </div>
+
+  <h2><span>1</span>Product photos</h2>
+  <ul>
+    <li>Each color has its own set of photos (front, back, folded, detail, on a model). The number of photos can be different for each color.</li>
+    <li>Show one large photo with thumbnails underneath, plus previous and next arrows on the large photo.</li>
+    <li>Clicking the large photo opens a full-screen zoom with arrows. The Escape key and the left and right arrow keys work.</li>
+    <li>The photos switch to a color automatically when the buyer clicks that color or types in that color's size boxes, starting from the first photo.</li>
+  </ul>
+
+  <h2><span>2</span>Choosing colors</h2>
+  <ul>
+    <li>Show every color as a swatch with its name.</li>
+    <li>Clicking a swatch adds a size row for that color and puts the cursor in its first size box.</li>
+    <li>Clicking a color that already has a row jumps to that row instead of adding a second one. A color can only have one row.</li>
+    <li>Each swatch shows a badge with the number of pieces entered for that color.</li>
+    <li>Each row has a Remove link.</li>
+  </ul>
+
+  <h2><span>3</span>Size quantity grid</h2>
+  <ul>
+    <li>Each color row shows one box per size. Sizes come from the product setup (for example S to 3XL for men's, XS to 2XL for women's).</li>
+    <li>Boxes accept whole numbers only, up to 4 digits. A blank box means zero. The phone keyboard opens as a number pad.</li>
+    <li>Any size upcharge shows under its size, for example 2XL +$5 and 3XL +$7. Upcharges are set per product.</li>
+    <li>Clicking a box selects its contents so it can be typed over. Tab moves to the next box.</li>
+    <li>Each row shows its piece count and dollar total, and updates as the buyer types.</li>
+  </ul>
+
+  <h2><span>4</span>Companion products on the same page</h2>
+  <ul>
+    <li>A store admin can link one or more companion products to a main product (for example the women's version of a men's polo).</li>
+    <li>Companion products show in a "Complete the set" section below the main product. It opens in place with its own photos, colors and size grid. The buyer never leaves the page.</li>
+    <li>An "Add same colors as men's" button copies the main product's colors into the companion grid as empty rows, ready for sizes.</li>
+    <li>Companion pieces show in the same order summary and go to the cart in the same click.</li>
+  </ul>
+
+  <h2><span>5</span>Pricing</h2>
+  <ul>
+    <li>Each product has a base price, plus the per-size upcharges in section 3.</li>
+    <li>Quantity price breaks are optional and can be turned on or off for each store or product. The switch at the top of the demo shows both versions.</li>
+    <li>Each break has a starting quantity and a per-piece discount. Pieces of the main product and its companions count together toward the break.</li>
+    <li>When breaks are on, show the price table, highlight the current price, and tell the buyer how close they are to the next one, for example "Add 22 more to drop to $43.00 each."</li>
+    <li>Price per piece = base price + size upcharge − break discount.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Example from the demo (sample prices)</th><th class="n">Men's M</th><th class="n">Men's 3XL</th></tr></thead>
+    <tbody>
+      <tr><td>1 to 23 pieces</td><td class="n">$48.00</td><td class="n">$55.00</td></tr>
+      <tr><td>24 to 47 pieces ($3 off)</td><td class="n">$45.00</td><td class="n">$52.00</td></tr>
+      <tr><td>48 to 95 pieces ($5 off)</td><td class="n">$43.00</td><td class="n">$50.00</td></tr>
+      <tr><td>96 pieces or more ($7 off)</td><td class="n">$41.00</td><td class="n">$48.00</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span>6</span>Order summary and cart</h2>
+  <ul>
+    <li>On a computer, the summary stays on screen beside the product as the buyer scrolls.</li>
+    <li>It groups lines by product, then color, and lists the sizes (for example "M 2, L 3, 2XL 1"). It shows total pieces, size upcharges, volume savings and the order total, and updates as the buyer types.</li>
+    <li>"Add to cart" is disabled until at least one piece is entered. One click adds every product, color and size to the cart and clears the grid.</li>
+    <li>A "Clear order" link empties every size box.</li>
+    <li>The cart, checkout and order export must keep each line's size, color, upcharge and break price.</li>
+  </ul>
+
+  <h2><span>7</span>Product information</h2>
+  <ul>
+    <li>Description, Specifications, Size chart, Decoration and Production time each sit in their own section that opens and closes. All are closed when the page loads.</li>
+    <li>The description must not run down the full length of the page under the product.</li>
+    <li>A store admin can edit each section per product.</li>
+  </ul>
+
+  <h2><span>8</span>Phones and tablets</h2>
+  <ul>
+    <li>Below tablet width, the photos, size grid and summary stack in one column, with 3 size boxes per line.</li>
+    <li>A bar fixed to the bottom of the screen shows the order total and a "Review order" button that scrolls to the summary.</li>
+    <li>Every button and box is at least 44 pixels tall so it is easy to tap.</li>
+  </ul>
+
+  <div class="q">
+    <h2><span>?</span>Questions for SellersCommerce</h2>
+    <ol>
+      <li>Which of sections 1 to 8 can your platform do today, and which need new work? For each one that needs work, what is the timeline?</li>
+      <li>Can Bob Lilly Promotions add its own page templates and code to product pages, or connect a custom product page to your cart and checkout through an API?</li>
+      <li>Can quantity price breaks count pieces across more than one product in the same order?</li>
+      <li>How do size upcharges and break prices carry through to the cart, checkout, order confirmation and order export?</li>
+      <li>For any work outside our current agreement, what is the cost?</li>
+    </ol>
+  </div>
+
+  <footer>
+    <p class="small">Prices, price breaks, size chart and production times in the demo are sample values. Product photos are from Levelwear.</p>
+    <p class="small">Questions: Bob Lilly Jr., blillyjr@boblillypromo.com</p>
+  </footer>
+</main>
+</body>
+</html>

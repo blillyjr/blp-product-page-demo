@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Page Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working B2B store page, calm and exact, built for buyers ordering for whole crews.
+   IDEA: an order sheet; the size grid is the hero, photos support it.
+   PICTURE: the product gallery beside a live size-by-color order grid.
+   COLOUR and TYPE: BLP Blue #0077C8 accent, charcoal ink, sky tint panels; Inter.
+   LAYOUT: gallery | builder | sticky order summary; stacks under 1100px with a bottom total bar. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#101418);--ink:light-dark(#1f2328,#e8edf2);--muted:light-dark(#5b6470,#9aa6b2);
+  --line:light-dark(#dfe4ea,#2a323b);--panel:light-dark(#f4f7fa,#171d23);--tint:light-dark(#e6f2fb,#13283a);
+  --blue:#0077c8;--blue-ink:light-dark(#005a99,#6cb8ef);--photo:#f3f4f6;--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+/* demo bar */
+.demo{background:#1a1a1a;color:#fff;font-size:14px}
+.demo .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:10px}
+.demo b{font-weight:700}.demo .note{color:#b9c2cc}
+.req{color:#fff;font-weight:700;background:var(--blue);border-radius:8px;padding:9px 14px;text-decoration:none}
+.sw-t{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:#fff;min-height:40px;padding:0}
+.sw-t i{width:40px;height:22px;border-radius:11px;background:#555;position:relative;transition:.2s}
+.sw-t i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw-t[aria-pressed=true] i{background:var(--blue)}.sw-t[aria-pressed=true] i::after{left:21px}
+/* header */
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em}.brand span{color:var(--muted);font-weight:500;font-size:15px;margin-left:10px}
+.cartbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.cartbtn b{background:var(--blue);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.crumbs{font-size:14px;color:var(--muted);padding:16px 0 4px}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding-bottom:64px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+/* gallery */
+.gal{position:sticky;top:16px}
+.stage{position:relative;background:var(--photo);border-radius:14px;overflow:hidden;aspect-ratio:1/1;cursor:zoom-in}
+.stage img{width:100%;height:100%;object-fit:contain;display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1a1a1a;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nav.p{left:10px}.nav.n{right:10px}
+.count{position:absolute;bottom:10px;right:12px;background:rgba(26,26,26,.75);color:#fff;font-size:13px;border-radius:999px;padding:2px 10px}
+.colname{position:absolute;bottom:10px;left:12px;background:rgba(255,255,255,.92);color:#1a1a1a;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 2px}
+.thumbs button{flex:none;width:72px;height:72px;border-radius:10px;border:2px solid transparent;padding:0;background:var(--photo);overflow:hidden;scroll-snap-align:start}
+.thumbs button.on{border-color:var(--blue)}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+/* builder */
+h1{font-size:clamp(28px,3vw,36px);line-height:1.08;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0}
+.sku{color:var(--muted);font-size:14px;margin:0 0 14px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.price strong{font-size:26px;font-weight:800}
+.price span{font-size:14px;color:var(--muted);white-space:nowrap}
+.tiers{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--panel)}
+.tiers .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tier{border-radius:8px;padding:6px 8px;text-align:center;font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line)}
+.tier b{display:block;font-size:15px;color:var(--ink)}
+.tier.on{border-color:var(--blue);background:var(--tint);color:var(--blue-ink)}.tier.on b{color:var(--blue-ink)}
+.tiers p{margin:8px 0 0;font-size:14px}.tiers p b{color:var(--blue-ink)}
+.lbl{font-size:14px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lbl span{font-weight:400;color:var(--muted)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.sw{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 14px 5px 5px;min-height:44px;font-size:14px}
+.sw i{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.sw.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.sw em{font-style:normal;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border-radius:999px;padding:0 7px;margin-left:2px}
+.line{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.line.act{border-color:var(--blue)}
+.lh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.lh .chip{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.lh .cn{font-weight:700;font-size:15px}
+.lh .sum{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.lh .sum b{color:var(--ink)}
+.x{border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;min-height:40px;padding:0 4px}
+.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sz{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sz span{font-size:13px;font-weight:700}
+.sz input{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:16px;background:var(--panel)}
+.sz input:focus{background:var(--bg);border-color:var(--blue)}
+.sz input.has{background:var(--tint);border-color:var(--blue);font-weight:700}
+.sz em{font-style:normal;font-size:12px;color:var(--warn);min-height:16px;white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:14px;text-align:center;margin-bottom:10px}
+/* info sections */
+.info{margin-top:18px;border-top:1px solid var(--line)}
+.info details{border-bottom:1px solid var(--line)}
+.info summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:50px;font-weight:700;font-size:15px}
+.info summary::-webkit-details-marker{display:none}
+.info summary::after{content:"+";font-size:22px;font-weight:400;color:var(--muted)}
+.info details[open] summary::after{content:"\2212"}
+.info .body{padding:0 0 16px;font-size:15px;color:var(--ink)}
+.info ul{margin:0;padding-left:20px}.info li{margin:3px 0}
+.info table{border-collapse:collapse;width:100%;font-size:14px}
+.info th,.info td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.info td:last-child,.info th:last-child{text-align:right}
+.small{font-size:13px;color:var(--muted)}
+/* companion */
+.comp{margin-top:40px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.comp-h{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px;background:var(--tint)}
+.comp-h img{width:64px;height:64px;border-radius:10px;background:var(--photo);object-fit:contain}
+.comp-h .t{flex:1 1 220px}
+.comp-h .t small{display:block;font-size:13px;color:var(--blue-ink);font-weight:700}
+.comp-h .t b{font-size:18px}
+.comp-h .t>span{display:block;font-size:14px;color:var(--muted)}
+.btn{border:0;background:var(--blue);color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;min-height:44px}
+.btn.ghost{background:var(--bg);color:var(--blue-ink);border:1px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.comp-b{padding:20px 16px}
+.comp-b[hidden]{display:none}
+.badge{display:inline-block;background:var(--blue);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
+/* summary */
+aside{position:sticky;top:16px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+aside h2{margin-bottom:12px}
+.grp{margin-bottom:14px}
+.grp h3{font-size:14px;margin:0 0 6px;color:var(--muted);font-weight:700}
+.sl{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sl i{width:14px;height:14px;border-radius:50%;margin-top:4px;border:1px solid rgba(0,0,0,.2)}
+.sl small{grid-column:2/4;color:var(--muted);font-size:13px}
+.sl b{white-space:nowrap}
+.tot{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.tot.save{color:var(--ok)}
+.tot.big{font-size:20px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}
+aside .btn{width:100%;margin-top:14px;min-height:50px;font-size:16px}
+.clear{width:100%;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;min-height:40px;margin-top:4px}
+.bar{display:none}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,14,18,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.open{display:flex}
+.lb{position:relative;width:min(92vw,820px);aspect-ratio:1/1;max-height:88vh;background:var(--photo);border-radius:14px;overflow:hidden}
+.lb img{width:100%;height:100%;object-fit:contain}
+.lb .close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1a1a1a;font-size:22px}
+.modal{background:var(--bg);border-radius:16px;max-width:440px;width:100%;padding:24px}
+.modal h2{margin-bottom:8px}.modal p{margin:0 0 10px}
+@media(max-width:1100px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  aside{position:static}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:10px max(3vw,16px);align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+  .bar b{font-size:17px}.bar span{display:block;font-size:13px;color:var(--muted)}
+  body{padding-bottom:76px}
+}
+@media(max-width:760px){
+  .prod{grid-template-columns:minmax(0,1fr)}
+  .gal{position:static}
+  .sizes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tiers .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><div class="wrap">
+  <b>Product page demo for SellersCommerce</b>
+  <a class="req" href="requirements.html">Read the requirements</a>
+  <button class="sw-t" id="brkT" data-act="breaks" aria-pressed="true"><i></i>Quantity price breaks</button>
+  <span class="note">Use the switch to see the page with and without price breaks. Each store should be able to turn them on or off.</span>
+</div></div>
+
+<header><div class="wrap">
+  <div class="brand">Bob Lilly Promotions<span>Sample company store</span></div>
+  <button class="cartbtn" data-act="cart">Cart<b id="cartN">0</b></button>
+</div></header>
+
+<div class="wrap">
+  <div class="crumbs">Apparel / Polos / Versa Men's Polo</div>
+  <div class="main">
+    <div>
+      <div id="p-JI50L"></div>
+      <section class="comp" id="comp">
+        <div class="comp-h">
+          <img src="img/JI02L_navy_0.webp" alt="Versa Women's Polo">
+          <div class="t"><small>Complete the set</small><b>Versa Women's Polo</b><span id="compMeta"></span></div>
+          <button class="btn ghost" data-act="same" id="sameBtn">Add same colors as men's</button>
+          <button class="btn" data-act="comp" id="compBtn" aria-expanded="false">Order women's sizes</button>
+        </div>
+        <div class="comp-b" id="compBody" hidden><div id="p-JI02L"></div></div>
+      </section>
+    </div>
+    <aside id="sum" aria-live="polite"></aside>
+  </div>
+</div>
+
+<div class="bar" id="bar"></div>
+
+<div class="ov" id="lbOv"><div class="lb">
+  <img id="lbImg" alt="">
+  <button class="nav p" data-act="lb" data-d="-1" aria-label="Previous photo">&#8249;</button>
+  <button class="nav n" data-act="lb" data-d="1" aria-label="Next photo">&#8250;</button>
+  <span class="count" id="lbCount"></span>
+  <button class="close" data-act="lbclose" aria-label="Close">&times;</button>
+</div></div>
+<div class="ov" id="mOv"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+  <h2 id="mT"></h2><div id="mBody"></div>
+  <button class="btn" data-act="mclose" style="margin-top:8px">Keep shopping</button>
+</div></div>
+
+<script>
+{
+const COLORS=[
+  {id:"black",label:"Black 002",hex:"#1f1f22"},
+  {id:"ice",label:"Ice 2 CPS",hex:"#86b8e8"},
+  {id:"navy",label:"Navy 003",hex:"#1f2a4d"},
+  {id:"white",label:"White 001",hex:"#f7f7f7"}];
+const UP={"2XL":5,"3XL":7};
+const TIERS=[{min:1,max:23,off:0},{min:24,max:47,off:3},{min:48,max:95,off:5},{min:96,max:null,off:7}];
+const P={
+  JI50L:{id:"JI50L",name:"Versa Men's Polo",style:"Levelwear JI50L",base:48,sizes:["S","M","L","XL","2XL","3XL"],
+    imgs:{navy:6,white:6,black:6,ice:3},
+    desc:"A performance golf polo that looks sharp on the course and in the office. Moisture-wicking, anti-bacterial jacquard fabric keeps the whole crew cool and fresh, and the stretch blend moves with you.",
+    specs:["91% recycled polyester, 9% spandex","Moisture-wicking jacquard fabric","Anti-bacterial finish","Self-fabric collar with built-in collar stay","Forward shoulder seams for easy movement"],
+    chart:[["S","36-38"],["M","39-41"],["L","42-44"],["XL","45-47"],["2XL","48-50"],["3XL","51-53"]],chartH:"Chest (in)"},
+  JI02L:{id:"JI02L",name:"Versa Women's Polo",style:"Levelwear JI02L",base:46,sizes:["XS","S","M","L","XL","2XL"],
+    imgs:{navy:3,white:3,black:3,ice:3},
+    desc:"The women's cut of the Versa, with the same moisture-wicking, anti-bacterial jacquard fabric. A high-low hem with side slits gives added coverage and a flattering fit for all-day wear.",
+    specs:["91% recycled polyester, 9% spandex","Moisture-wicking jacquard fabric","Anti-bacterial finish","High-low hem with side slits","Forward shoulder seams for easy movement"],
+    chart:[["XS","31-32"],["S","33-34"],["M","35-36"],["L","37-39"],["XL","40-42"],["2XL","43-45"]],chartH:"Bust (in)"}};
+const S={breaks:true,comp:false,
+  lines:{JI50L:[{c:"navy",q:{}}],JI02L:[]},
+  gal:{JI50L:{c:"navy",i:0},JI02L:{c:"navy",i:0}},act:{JI50L:0,JI02L:-1},cart:[],lb:null};
+const $=id=>document.getElementById(id);
+const col=id=>COLORS.find(c=>c.id===id);
+const money=n=>(n<0?"-":"")+"$"+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const pcsOf=l=>Object.values(l.q).reduce((a,b)=>a+b,0);
+const allPcs=()=>Object.values(S.lines).flat().reduce((a,l)=>a+pcsOf(l),0);
+function off(){if(!S.breaks)return 0;const n=allPcs();let o=0;for(const t of TIERS)if(n>=t.min)o=t.off;return o}
+const unit=(p,z)=>p.base+(UP[z]||0)-off();
+const lineAmt=(p,l)=>Object.entries(l.q).reduce((a,[z,n])=>a+n*unit(p,z),0);
+const img=(pid,c,i)=>`img/${pid}_${c}_${i}.webp`;
+
+/* ---------- gallery ---------- */
+function galHTML(p){const g=S.gal[p.id],n=p.imgs[g.c];
+  return `<div class="gal"><div class="stage" data-act="zoom" data-p="${p.id}">
+    <img src="${img(p.id,g.c,g.i)}" alt="${p.name} in ${col(g.c).label}, photo ${g.i+1} of ${n}">
+    <button class="nav p" data-act="step" data-p="${p.id}" data-d="-1" aria-label="Previous photo">&#8249;</button>
+    <button class="nav n" data-act="step" data-p="${p.id}" data-d="1" aria-label="Next photo">&#8250;</button>
+    <span class="colname">${col(g.c).label}</span><span class="count">${g.i+1} / ${n}</span></div>
+    <div class="thumbs">${Array.from({length:n},(_,i)=>`<button class="${i===g.i?"on":""}" data-act="thumb" data-p="${p.id}" data-i="${i}" aria-label="Photo ${i+1}"><img src="${img(p.id,g.c,i)}" alt="" loading="lazy"></button>`).join("")}</div>
+    <p class="small">Click the photo to zoom. Photos follow the color you are working on.</p></div>`}
+function renderGal(pid){const el=document.querySelector(`#p-${pid} .gal`);if(el)el.outerHTML=galHTML(P[pid])}
+function setGal(pid,c){if(S.gal[pid].c!==c){S.gal[pid]={c,i:0};renderGal(pid)}}
+
+/* ---------- builder ---------- */
+function tiersHTML(p){if(!S.breaks)return"";const n=allPcs(),o=off();const nx=TIERS.find(t=>t.min>n);
+  return `<div class="tiers"><div class="lbl">Volume pricing <span>men's and women's pieces count together</span></div><div class="row">${TIERS.map(t=>`<div class="tier ${t.off===o&&n>0?"on":""}"><b>${money(p.base-t.off)}</b>${t.max?`${t.min}-${t.max}`:`${t.min}+`} pcs</div>`).join("")}</div>
+  <p>${n?`Order total: <b>${n} pieces</b>. `:""}${nx?`Add <b>${nx.min-n} more</b> to drop to <b>${money(p.base-nx.off)}</b> each.`:`You have the best price.`}</p></div>`}
+function lineHTML(p,l,k){const c=col(l.c),pc=pcsOf(l);
+  const head=`<span class="chip" style="background:${c.hex}"></span><span class="cn">${c.label}</span>`;
+  return `<div class="line ${S.act[p.id]===k?"act":""}" data-p="${p.id}" data-k="${k}">
+    <div class="lh">${head}<span class="sum" id="s-${p.id}-${k}">${pc?`<b>${pc} pcs</b> &middot; ${money(lineAmt(p,l))}`:"0 pcs"}</span>
+    <button class="x" data-act="rm" data-p="${p.id}" data-k="${k}" aria-label="Remove ${c.label}">Remove</button></div>
+    <div class="sizes">${p.sizes.map(z=>`<label class="sz"><span>${z}</span><input class="q ${l.q[z]?"has":""}" inputmode="numeric" maxlength="4" autocomplete="off" data-p="${p.id}" data-k="${k}" data-z="${z}" value="${l.q[z]||""}" aria-label="${c.label} ${z} quantity"><em>${UP[z]?"+"+money(UP[z]).replace(".00",""):""}</em></label>`).join("")}</div></div>`}
+function swHTML(p){const L=S.lines[p.id];
+  return COLORS.map(c=>{const k=L.findIndex(l=>l.c===c.id),n=k>-1?pcsOf(L[k]):0;
+    return `<button class="sw ${k>-1?"on":""}" data-act="sw" data-p="${p.id}" data-c="${c.id}" aria-pressed="${k>-1}"><i style="background:${c.hex}"></i>${c.label}${n?`<em>${n}</em>`:""}</button>`}).join("")}
+function builderHTML(p){const L=S.lines[p.id];
+  return `<div class="price" id="pr-${p.id}">${priceHTML(p)}</div>
+  <div id="t-${p.id}">${tiersHTML(p)}</div>
+  <div class="lbl">Colors <span>Click a color to add it. Click again to jump to it.</span></div><div class="swatches" id="sw-${p.id}">${swHTML(p)}</div>
+  ${L.length?L.map((l,k)=>lineHTML(p,l,k)).join(""):`<div class="empty">Pick a color above to start entering sizes.</div>`}`}
+function priceHTML(p){const u=p.base-off();return `<strong>${money(u)}</strong><span>each${off()?`, was ${money(p.base)}`:""}</span><span>2XL +$5</span>${p.sizes.includes("3XL")?"<span>3XL +$7</span>":""}`}
+function infoHTML(p){return `<div class="info">
+  <details><summary>Description</summary><div class="body"><p style="margin:0">${p.desc}</p></div></details>
+  <details><summary>Specifications</summary><div class="body"><ul>${p.specs.map(s=>`<li>${s}</li>`).join("")}</ul></div></details>
+  <details><summary>Size chart</summary><div class="body"><table><thead><tr><th>Size</th><th>${p.chartH}</th></tr></thead><tbody>${p.chart.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table></div></details>
+  <details><summary>Decoration</summary><div class="body"><ul><li>Left chest embroidery with your company logo</li><li>Same decoration on every color and size in this order</li><li>Digital proof sent for approval before production</li></ul></div></details>
+  <details><summary>Production time</summary><div class="body">Ships 10 to 12 business days after proof approval. Decorated items are non-returnable.</div></details>
+  </div><p class="small">Prices, volume breaks, size chart and production time are sample content for this demo.</p>`}
+function renderProd(pid){const p=P[pid];const isM=pid==="JI50L";
+  $(`p-${pid}`).innerHTML=`<div class="prod">${galHTML(p)}<div>
+    ${isM?`<h1>${p.name}</h1>`:`<h2>${p.name}</h2>`}<p class="sku">${p.style} &middot; Item ${p.id}</p>
+    <div id="b-${pid}">${builderHTML(p)}</div>${infoHTML(p)}</div></div>`}
+function renderBuilder(pid){$(`b-${pid}`).innerHTML=builderHTML(P[pid])}
+
+/* ---------- totals ---------- */
+function refresh(){
+  for(const pid in P){const p=P[pid];
+    S.lines[pid].forEach((l,k)=>{const el=$(`s-${pid}-${k}`);if(el){const pc=pcsOf(l);el.innerHTML=pc?`<b>${pc} pcs</b> &middot; ${money(lineAmt(p,l))}`:"0 pcs"}});
+    const t=$(`t-${pid}`);if(t)t.innerHTML=tiersHTML(p);
+    const pr=$(`pr-${pid}`);if(pr)pr.innerHTML=priceHTML(p);
+    const sw=$(`sw-${pid}`);if(sw)sw.innerHTML=swHTML(p);}
+  const wn=S.lines.JI02L.reduce((a,l)=>a+pcsOf(l),0);
+  $("compMeta").innerHTML=`${money(P.JI02L.base-off())} each, XS to 2XL${wn?`<span class="badge">${wn} pcs</span>`:""}`;
+  renderSum()}
+function renderSum(){
+  let html=`<h2>Your order</h2>`,pcs=0,sub=0,up=0,sav=0;
+  for(const pid in P){const p=P[pid];const L=S.lines[pid].filter(l=>pcsOf(l));if(!L.length)continue;
+    html+=`<div class="grp"><h3>${p.name}</h3>${L.map(l=>{const c=col(l.c),n=pcsOf(l),a=lineAmt(p,l);pcs+=n;sub+=a;
+      for(const[z,q]of Object.entries(l.q)){up+=(UP[z]||0)*q;sav+=off()*q}
+      return `<div class="sl"><i style="background:${c.hex}"></i><span>${c.label} &middot; ${n} pcs</span><b>${money(a)}</b><small>${p.sizes.filter(z=>l.q[z]).map(z=>`${z} ${l.q[z]}`).join(", ")}</small></div>`}).join("")}</div>`}
+  if(!pcs)html+=`<p class="small">No pieces yet. Enter quantities in the size boxes and your order builds here as you type.</p>`;
+  else{html+=`<div class="tot"><span>Pieces</span><b>${pcs}</b></div>
+    ${up?`<div class="tot"><span>Size upcharges (included)</span><span>${money(up)}</span></div>`:""}
+    ${sav?`<div class="tot save"><span>Volume savings (included)</span><span>${money(-sav)}</span></div>`:""}
+    <div class="tot big"><span>Total</span><span>${money(sub)}</span></div>`}
+  html+=`<button class="btn" data-act="add" ${pcs?"":"disabled"}>Add ${pcs||""} ${pcs===1?"piece":"pieces"} to cart</button>${pcs?`<button class="clear" data-act="clear">Clear order</button>`:""}`;
+  $("sum").innerHTML=html;
+  $("bar").innerHTML=`<div><b>${money(sub)}</b><span>${pcs} pieces${sav?`, saving ${money(sav)}`:""}</span></div><button class="btn" data-act="tosum">Review order</button>`}
+
+/* ---------- actions ---------- */
+function addLine(pid,c){const L=S.lines[pid];let k=L.findIndex(l=>l.c===c);
+  if(k<0){L.push({c,q:{}});k=L.length-1}S.act[pid]=k;setGal(pid,c);renderBuilder(pid);refresh();
+  const inp=document.querySelector(`.q[data-p="${pid}"][data-k="${k}"]`);if(inp)inp.focus({preventScroll:false})}
+function setComp(open){S.comp=open;$("compBody").hidden=!open;$("compBtn").setAttribute("aria-expanded",open);$("compBtn").textContent=open?"Hide women's sizes":"Order women's sizes"}
+function openLb(pid){S.lb={pid,...S.gal[pid]};showLb();$("lbOv").classList.add("open")}
+function showLb(){const{pid,c,i}=S.lb,n=P[pid].imgs[c];$("lbImg").src=img(pid,c,i);$("lbImg").alt=`${P[pid].name} in ${col(c).label}`;$("lbCount").textContent=`${i+1} / ${n}`}
+function modal(t,b){$("mT").textContent=t;$("mBody").innerHTML=b;$("mOv").classList.add("open")}
+function syncDemo(){$("brkT").setAttribute("aria-pressed",S.breaks)}
+
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,pid=t.dataset.p;
+  if(a==="breaks"){S.breaks=!S.breaks;syncDemo();refresh()}
+  else if(a==="sw")addLine(pid,t.dataset.c);
+  else if(a==="rm"){const k=+t.dataset.k;S.lines[pid].splice(k,1);S.act[pid]=-1;renderBuilder(pid);refresh()}
+  else if(a==="thumb"){S.gal[pid].i=+t.dataset.i;renderGal(pid)}
+  else if(a==="step"){e.stopPropagation();const g=S.gal[pid],n=P[pid].imgs[g.c];g.i=(g.i+(+t.dataset.d)+n)%n;renderGal(pid)}
+  else if(a==="zoom")openLb(pid);
+  else if(a==="lb"){const n=P[S.lb.pid].imgs[S.lb.c];S.lb.i=(S.lb.i+(+t.dataset.d)+n)%n;showLb()}
+  else if(a==="lbclose")$("lbOv").classList.remove("open");
+  else if(a==="comp"){setComp(!S.comp);if(S.comp)$("comp").scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(a==="same"){const W=S.lines.JI02L;let added=0;S.lines.JI50L.forEach(l=>{if(!W.some(w=>w.c===l.c)){W.push({c:l.c,q:{}});added++}});
+    if(S.lines.JI50L[0])setGal("JI02L",S.lines.JI50L[0].c);setComp(true);renderBuilder("JI02L");refresh();
+    $("comp").scrollIntoView({behavior:"smooth",block:"start"});
+    if(!S.lines.JI50L.length)modal("Pick men's colors first","<p>Add at least one men's color, then this button copies those colors into the women's grid.</p>")}
+  else if(a==="clear"){for(const k in S.lines)S.lines[k].forEach(l=>l.q={});renderBuilder("JI50L");renderBuilder("JI02L");refresh()}
+  else if(a==="add"){let pcs=0,amt=0;for(const k in S.lines){S.lines[k].forEach(l=>{pcs+=pcsOf(l);amt+=lineAmt(P[k],l)})}
+    S.cart.push({pcs,amt});for(const k in S.lines)S.lines[k].forEach(l=>l.q={});
+    $("cartN").textContent=S.cart.reduce((x,c)=>x+c.pcs,0);renderBuilder("JI50L");renderBuilder("JI02L");refresh();
+    modal("Added to cart",`<p><b>${pcs} pieces, ${money(amt)}</b> went to the cart as one decorated order.</p><p class="small">In the live store the buyer would go to the cart or keep shopping. Nothing is submitted in this demo.</p>`)}
+  else if(a==="cart"){const n=S.cart.reduce((x,c)=>x+c.pcs,0),m=S.cart.reduce((x,c)=>x+c.amt,0);
+    modal("Cart",n?`<p>${S.cart.length} ${S.cart.length===1?"order":"orders"}, ${n} pieces, ${money(m)}.</p><p class="small">The cart page is outside this demo.</p>`:"<p>Your cart is empty.</p>")}
+  else if(a==="mclose")$("mOv").classList.remove("open");
+  else if(a==="tosum")$("sum").scrollIntoView({behavior:"smooth"});
+});
+document.addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("q"))return;
+  const v=t.value.replace(/\D/g,"").slice(0,4);t.value=v;const n=parseInt(v||"0",10);const l=S.lines[t.dataset.p][+t.dataset.k];
+  if(n>0)l.q[t.dataset.z]=n;else delete l.q[t.dataset.z];t.classList.toggle("has",n>0);refresh()});
+document.addEventListener("focusin",e=>{const t=e.target;if(!t.classList||!t.classList.contains("q"))return;const pid=t.dataset.p,k=+t.dataset.k;
+  t.select();if(S.act[pid]!==k){S.act[pid]=k;document.querySelectorAll(`.line[data-p="${pid}"]`).forEach(el=>el.classList.toggle("act",+el.dataset.k===k))}
+  setGal(pid,S.lines[pid][k].c)});
+document.addEventListener("keydown",e=>{
+  if($("lbOv").classList.contains("open")){if(e.key==="Escape")$("lbOv").classList.remove("open");
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=P[S.lb.pid].imgs[S.lb.c];S.lb.i=(S.lb.i+(e.key==="ArrowRight"?1:-1)+n)%n;showLb()}}
+  else if($("mOv").classList.contains("open")&&e.key==="Escape")$("mOv").classList.remove("open")});
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("open")}));
+
+syncDemo();renderProd("JI50L");renderProd("JI02L");refresh();
+}
+</script>
+</body>
+</html>
