@@ -13,11 +13,10 @@
    PICTURE: the product gallery beside a live size-by-color order grid.
    COLOUR and TYPE: BLP Blue #0077C8 accent, charcoal ink, sky tint panels; Inter.
    LAYOUT: gallery | builder | sticky order summary; stacks under 1100px with a bottom total bar. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#ffffff,#101418);--ink:light-dark(#1f2328,#e8edf2);--muted:light-dark(#5b6470,#9aa6b2);
   --line:light-dark(#dfe4ea,#2a323b);--panel:light-dark(#f4f7fa,#171d23);--tint:light-dark(#e6f2fb,#13283a);
   --blue:#0077c8;--blue-ink:light-dark(#005a99,#6cb8ef);--photo:#f3f4f6;--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#9a5b00,#f0b45a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:96px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -41,8 +40,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .brand span{color:#b9c8da;font-size:15px;border-left:1px solid #34506f;padding-left:16px}
 .cartbtn{border:1px solid #34506f;background:transparent;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
 .hero{position:relative;background:#08182f url(img/banner.webp) right center/auto 100% no-repeat;color:#fff;overflow:hidden}
-.hero .wrap{min-height:clamp(260px,30vw,420px);display:flex;flex-direction:column;justify-content:center;padding-block:36px}
-.hero .copy{max-width:470px}
+.hero .wrap{min-height:clamp(300px,calc(25vw + 48px),720px);display:flex;flex-direction:column;justify-content:center;padding-block:36px}
+.hero .copy{max-width:min(470px,36vw)}
 .hero h2{font-size:clamp(36px,4.6vw,60px);line-height:1.02;font-weight:800;color:#45c0f2;margin:0 0 18px;letter-spacing:-.02em}
 .hero p{margin:0 0 12px;font-size:clamp(17px,1.6vw,21px);line-height:1.4}
 .hero p.sm{font-size:16px;color:#d5deea;margin:0}
